@@ -1,0 +1,604 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>OASO Design Strategy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif&display=swap">
+<style>
+/* Layout concept: an editorial strategy dossier. One continuous "line" (tangled -> straight) is the signature; wide left-aligned headlines, narrow reading columns, data tables for rigor. */
+:root{
+  --bg:#F6F5F2; --surface:#FFFFFF; --surface2:#EDEBE6; --ink:#0B0D10; --muted:#565D68;
+  --line:rgba(11,13,16,.14); --accent:#2347E6; --accent-ink:#FFFFFF; --accent-soft:rgba(35,71,230,.09);
+  --good:#1F6F46; --warn:#8A5800; --crit:#A8281F;
+  --f-display:"Geist","Helvetica Neue",Arial,sans-serif; --f-body:"Geist","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Geist Mono",ui-monospace,Menlo,Consolas,monospace; --f-serif:"Instrument Serif",Georgia,serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B0D10; --surface:#15181D; --surface2:#1D2127; --ink:#F3F2EE; --muted:#9AA1AC;
+  --line:rgba(243,242,238,.16); --accent:#7C98FF; --accent-ink:#0B0D10; --accent-soft:rgba(124,152,255,.12);
+  --good:#5FCB95; --warn:#E3B04B; --crit:#FF8A80; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B0D10; --surface:#15181D; --surface2:#1D2127; --ink:#F3F2EE; --muted:#9AA1AC;
+  --line:rgba(243,242,238,.16); --accent:#7C98FF; --accent-ink:#0B0D10; --accent-soft:rgba(124,152,255,.12);
+  --good:#5FCB95; --warn:#E3B04B; --crit:#FF8A80; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body);margin:0;
+  padding-block:0;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.025em;line-height:1.08}
+p{margin:0;max-width:66ch}
+.mono,.eyebrow,th{font-family:var(--f-mono)}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.eyebrow b{color:var(--accent);font-weight:500}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+  margin-inline:calc(-1*max(16px,env(safe-area-inset-left,0px)))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.bar-in{max-width:1180px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));display:flex;gap:20px;align-items:center}
+.logo{font:700 15px var(--f-display);letter-spacing:.22em}
+.bar nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto;min-width:0}
+.bar nav a{font:500 12px var(--f-mono);letter-spacing:.04em;text-decoration:none;color:var(--muted);padding:8px 10px;border-radius:99px;white-space:nowrap}
+.bar nav a:hover{color:var(--ink);background:var(--surface2)}
+
+/* hero */
+.hero{padding-block:clamp(48px,9vw,112px) clamp(32px,5vw,64px)}
+.hero h1{font-size:clamp(2.7rem,8.4vw,7rem);font-weight:600;letter-spacing:-.045em;line-height:.98;margin-top:22px;max-width:14ch}
+.hero .sub{margin-top:26px;font-size:clamp(1.05rem,2vw,1.3rem);color:var(--muted);max-width:56ch;line-height:1.5}
+.line-wrap{margin-top:clamp(28px,5vw,56px)}
+.line-wrap svg{display:block;width:100%;height:auto;overflow:visible}
+.line-wrap path{fill:none;stroke:var(--accent);stroke-width:2.5;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.line-wrap circle{fill:var(--accent)}
+.line-cap{display:flex;justify-content:space-between;gap:16px;margin-top:10px;flex-wrap:wrap}
+.line-cap button{font:500 12px var(--f-mono);letter-spacing:.06em;color:var(--muted);background:none;border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
+.line-cap button:hover{color:var(--ink);border-color:var(--ink)}
+@media (prefers-reduced-motion:no-preference){
+  .line-wrap.play path{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.6s var(--ease) forwards}
+  .line-wrap.play circle{opacity:0;animation:pop .4s 2.4s forwards}
+}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{opacity:1}}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:clamp(32px,5vw,56px)}
+.meta div{background:var(--bg);padding:16px 18px}
+.meta dt{font:500 11px var(--f-mono);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.meta dd{margin:6px 0 0;font-weight:500}
+
+/* sections */
+section.s{padding-block:clamp(56px,8vw,104px);border-top:1px solid var(--line)}
+.s-head{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-bottom:clamp(28px,4vw,52px)}
+.s-head h2{font-size:clamp(2rem,4.8vw,3.6rem);font-weight:600;max-width:20ch}
+.s-head p{color:var(--muted);font-size:1.08rem}
+h3{font-size:1.35rem;font-weight:600;letter-spacing:-.02em}
+.grid{display:grid;gap:20px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0}
+.card h3{margin-bottom:10px}
+.card p,.card li{color:var(--muted);font-size:.98rem}
+.card ul{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.card .eyebrow{display:block;margin-bottom:12px}
+.rule{height:1px;background:var(--line);margin-block:clamp(28px,4vw,48px)}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:18px 22px;border-radius:0 12px 12px 0;max-width:78ch}
+.callout p{max-width:none}
+.callout strong{font-weight:600}
+
+/* tables */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.95rem}
+th{font-size:11px;letter-spacing:.09em;text-transform:uppercase;text-align:left;color:var(--muted);font-weight:500;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface2);white-space:nowrap}
+td{padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:600;white-space:nowrap}
+td.wrapc{white-space:normal}
+.pill{display:inline-block;font:500 11px var(--f-mono);letter-spacing:.05em;padding:3px 9px;border-radius:99px;border:1px solid var(--line);white-space:nowrap;color:var(--muted)}
+.pill.a{color:var(--good);border-color:currentColor}
+.pill.b{color:var(--accent);border-color:currentColor}
+.pill.c{color:var(--warn);border-color:currentColor}
+.pill.d{color:var(--crit);border-color:currentColor}
+
+/* gaps */
+.gaps{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.gap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:8px 32px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.gap:last-child{border-bottom:0}
+.gap b{font-weight:600}
+.gap span{color:var(--muted);font-size:.97rem}
+@media(max-width:700px){.gap{grid-template-columns:1fr}}
+
+/* sitemap */
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.sm-col{border-top:2px solid var(--ink);padding-top:12px;min-width:0}
+.sm-col h4{font-size:1rem;font-weight:600;letter-spacing:-.01em;margin-bottom:10px}
+.sm-col ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:.93rem}
+.sm-col li{color:var(--muted);padding-left:14px;position:relative}
+.sm-col li::before{content:"";position:absolute;left:0;top:.7em;width:7px;height:1px;background:var(--muted)}
+.sm-col li.new{color:var(--ink)}
+.tag{font:500 10px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-left:6px}
+.navdemo{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;background:var(--ink);color:var(--bg);border-radius:99px;padding:14px 22px;font-size:.92rem;font-weight:500}
+.navdemo .cta{margin-left:auto;background:var(--accent);color:var(--accent-ink);padding:8px 18px;border-radius:99px}
+
+/* concepts */
+.concept{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--surface)}
+.concept + .concept{margin-top:24px}
+.concept .txt{padding:clamp(22px,3vw,38px);display:grid;gap:14px;align-content:start}
+.concept .txt p{color:var(--muted);font-size:.98rem}
+.concept .txt h3{font-size:1.8rem}
+.concept .rec{display:inline-block;margin-left:10px;vertical-align:middle}
+.mood{position:relative;min-height:340px;padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.mood.a{background:#0B0D10;color:#F3F2EE}
+.mood.b{background:#F4F2EE;color:#16130F}
+.mood .k{font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+.mood.a .big{font:600 clamp(2rem,4.2vw,3.2rem)/1 var(--f-display);letter-spacing:-.04em;max-width:11ch}
+.mood.b .big{font:400 clamp(2.3rem,4.8vw,3.7rem)/.98 var(--f-serif);letter-spacing:-.01em;max-width:11ch}
+.mood svg{width:100%;height:auto;display:block}
+.mood .chip{display:inline-flex;gap:8px;align-items:center;font:500 12px var(--f-mono);padding:8px 14px;border-radius:99px}
+.mood.a .chip{background:#7C98FF;color:#0B0D10}
+.mood.b .chip{background:#A8561F;color:#fff}
+.mood .row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.swatches{display:flex;gap:6px}
+.swatches i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid rgba(128,128,128,.35)}
+@media(max-width:820px){.concept{grid-template-columns:1fr}}
+.vs td:first-child{white-space:normal;min-width:150px}
+
+/* design system */
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:14px}
+.sw{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);min-width:0}
+.sw .chipc{height:84px;display:flex;align-items:flex-end;padding:10px;font:500 11px var(--f-mono)}
+.sw .d{padding:10px 12px 12px;font-size:.86rem;line-height:1.4}
+.sw .d b{display:block;font-weight:600}
+.sw .d span{color:var(--muted);font:400 11.5px var(--f-mono)}
+.type-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 28px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--line)}
+.type-row:last-child{border-bottom:0}
+.type-row .lab{font:500 11px var(--f-mono);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.type-row .lab em{display:block;font-style:normal;text-transform:none;letter-spacing:0;opacity:.85;margin-top:2px}
+@media(max-width:640px){.type-row{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;gap:10px;font:500 15px var(--f-body);text-decoration:none;border-radius:99px;padding:14px 26px;border:1px solid transparent;cursor:pointer;transition:transform .18s var(--ease),background .18s,box-shadow .18s;min-height:48px}
+.btn.p{background:var(--accent);color:var(--accent-ink)}
+.btn.p:hover{transform:translateY(-1px)}
+.btn.s{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn.s:hover{background:var(--ink);color:var(--bg)}
+.btn.t{padding-inline:0;color:var(--ink);border-radius:0;border-bottom:1px solid var(--ink);padding-block:6px;min-height:0}
+.btn.t:hover{color:var(--accent);border-color:var(--accent)}
+.btn .ar{transition:transform .18s var(--ease)}
+.btn:hover .ar{transform:translateX(4px)}
+.btn-row{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.space{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.space div{background:var(--accent);opacity:.85;border-radius:3px;display:flex;align-items:flex-end;justify-content:center;font:500 10px var(--f-mono);color:var(--accent-ink);padding-bottom:3px}
+.heat{display:flex;gap:6px;flex-wrap:wrap}
+.heat span{font:500 11px var(--f-mono);padding:6px 10px;border-radius:6px;border:1px solid currentColor}
+
+/* lifecycle demo */
+.life{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin-top:8px;position:relative}
+.life div{padding:14px 10px 0 0;border-top:2px solid var(--ink);font-size:.86rem;font-weight:500;position:relative}
+.life div::before{content:"";position:absolute;top:-6px;left:0;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.life div:nth-child(n+3):nth-child(-n+5){border-top-color:var(--accent)}
+.life-over{margin-top:14px;border:1px dashed var(--accent);border-radius:10px;padding:10px 14px;font:500 12px var(--f-mono);color:var(--accent);letter-spacing:.04em}
+@media(max-width:700px){.life{grid-template-columns:1fr}.life div{border-top:0;border-left:2px solid var(--ink);padding:0 0 18px 18px}.life div::before{top:0;left:-6px}}
+
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.check{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.check li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:.97rem}
+.check li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:.6em;justify-self:center}
+.check.no li::before{background:var(--crit);border-radius:2px;height:2px;width:10px;margin-top:.8em}
+footer{border-top:1px solid var(--line);padding-block:48px 80px;color:var(--muted);font-size:.9rem}
+.theme-t{font:500 12px var(--f-mono);background:none;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 12px;cursor:pointer}
+</style>
+
+<div class="bar"><div class="bar-in">
+  <span class="logo">OASO</span>
+  <nav aria-label="Sections">
+    <a href="#analysis">Analysis</a><a href="#gaps">Gaps</a><a href="#sitemap">Sitemap</a><a href="#concepts">Concepts</a><a href="#system">Design system</a><a href="#pages">Page plan</a><a href="#responsive">Responsive</a><a href="#assets">Assets</a><a href="#coverage">Coverage</a><a href="#upgrades">Upgrades</a><a href="#next">Decisions</a>
+  </nav>
+  <button class="theme-t" id="tt" type="button" aria-label="Switch colour theme">Theme</button>
+</div></div>
+
+<main class="wrap">
+<header class="hero">
+  <p class="eyebrow"><b>Phase 1</b> · Strategy and creative direction · for approval before page design</p>
+  <h1>From complexity to confident execution.</h1>
+  <p class="sub">The promise in OASO's brief becomes the design idea. One line starts tangled and ends straight, and it runs through the whole website: the hero, the dividers, the data centre lifecycle, the method.</p>
+  <div class="line-wrap play" id="lw">
+    <svg viewBox="0 0 1200 150" role="img" aria-label="A line that starts as a tight tangle on the left and resolves into a straight line on the right">
+      <path id="ln" pathLength="1" d="M0 75 L1180 75"/>
+      <circle cx="1188" cy="75" r="6"/>
+    </svg>
+    <div class="line-cap"><span class="eyebrow">Signature motif: “The Line”</span><button type="button" id="replay">Replay</button></div>
+  </div>
+  <dl class="meta">
+    <div><dt>Client</dt><dd>OASO Consulting (legal name pending)</dd></div>
+    <div><dt>Source</dt><dd>Website Developer Requirements v1.0, 16 Nov 2026</dd></div>
+    <div><dt>This document</dt><dd>Deliverables 1–10, strategy level</dd></div>
+    <div><dt>Next</dt><dd>Phase 2 page designs after you choose a concept</dd></div>
+  </dl>
+</header>
+
+<!-- ============ D1 ============ -->
+<section class="s" id="analysis">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverable 1</b> · Client requirement analysis</span>
+    <h2>A trust problem, not a template problem.</h2>
+    <p>OASO sells judgement to buyers who cannot risk being wrong. It has no logo, projects, testimonials or verified credentials to show yet, and the brief forbids inventing them. The design has to earn credibility from precision, clarity and visible method.</p>
+  </div>
+
+  <div class="grid g3">
+    <div class="card"><span class="eyebrow">Business</span><h3>Independent advisory</h3><p>Positioned as Government Infrastructure, Risk &amp; Transformation Advisory. Pillars: People, Process, Risk, Resilience. Six practices plus one cross-cutting offer, Operational Roadblock Resolution.</p></div>
+    <div class="card"><span class="eyebrow">Commercial model</span><h3>Diagnose → Design → Deliver / Embed</h3><p>Three offer tiers with illustrative durations (2–4 weeks, 4–8 weeks, retained). Durations must not appear as fixed commitments.</p></div>
+    <div class="card"><span class="eyebrow">Markets</span><h3>NJ, NY, Washington DC</h3><p>Federal, state and local opportunities, with nationwide delivery “subject to readiness”. Government procurement is a target, not a claim of awards.</p></div>
+  </div>
+
+  <div class="rule"></div>
+  <h3 style="margin-bottom:16px">Four audiences, four conversion paths</h3>
+  <div class="tw"><table>
+    <thead><tr><th>Audience</th><th>What they need to feel</th><th>Primary CTA</th><th>Design response</th></tr></thead>
+    <tbody>
+      <tr><td>Agency buyers (federal, state, local)</td><td class="wrapc">Safe to shortlist. Documentation and governance are procurement-ready.</td><td>Request capability statement</td><td class="wrapc">Sober, document-forward layouts. Capability statement one tap away on every page.</td></tr>
+      <tr><td>Prime contractors / integrators</td><td class="wrapc">Complements my delivery, will not compete with it.</td><td>Discuss teaming</td><td class="wrapc">“You lead. We strengthen.” framing, workstream diagram showing OASO beside the prime.</td></tr>
+      <tr><td>Data centre developers / operators</td><td class="wrapc">Sees risk across milestones before go-live.</td><td>Explore infrastructure advisory</td><td class="wrapc">Lifecycle visual with a governance overlay. The most cinematic page.</td></tr>
+      <tr><td>Private / regulated enterprises</td><td class="wrapc">Controls and resilience that stand up to scrutiny.</td><td>Book discovery call</td><td class="wrapc">Risk-to-report chain, RCSA and control artefacts shown as real deliverables.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rule"></div>
+  <div class="two">
+    <div>
+      <h3 style="margin-bottom:14px">What the design must always honour</h3>
+      <ul class="check">
+        <li>OASO provides advisory, governance, risk, controls and documentation support. Nothing implies engineering, construction, ownership or operation of data centres.</li>
+        <li>Brand is Apple-clear and Nike-driven in spirit only. No copied layouts, slogans or assets.</li>
+        <li>Near-black and warm-white foundation, graphite neutrals, one accent (cobalt or copper).</li>
+        <li>Restrained motion that respects reduced-motion. Mobile-first from 320px.</li>
+        <li>WCAG 2.2 AA, LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="margin-bottom:14px">What the design must never show</h3>
+      <ul class="check no">
+        <li>Placeholder testimonials, fake metrics, client logos or case studies without written permission.</li>
+        <li>Stock photography presented as OASO project work.</li>
+        <li>NJSTART, SAM.gov, UEI, CAGE, NAICS, NIGP or SBE identifiers until verified.</li>
+        <li>Compliance-certification or guaranteed-procurement promises.</li>
+        <li>A chosen legal name. The brief says the developer must not decide it.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="gaps">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverable 1</b> · Gaps, conflicts and improvements</span>
+    <h2>Eleven things the brief leaves open.</h2>
+    <p>Each one changes the design if answered differently. I have taken a working assumption for each so Phase 2 is not blocked.</p>
+  </div>
+  <div class="gaps">
+    <div class="gap"><b>Legal / trade name</b><span>Sources alternate between OASO Consulting LLC and OASO Ventures LLC. <i>Assumption:</i> the wordmark is “OASO” with a swappable descriptor slot, so nothing in the logo lockup depends on the answer.</span></div>
+    <div class="gap"><b>Accent colour</b><span>Cobalt or copper, to be “finalised through concepts”. <i>Assumption:</i> I show both as Concepts A and B and recommend one.</span></div>
+    <div class="gap"><b>Hero headline vs the scope boundary</b><span>“Operate with resilience” could read as OASO operating infrastructure. “Built for the work that cannot fail” leans toward the inflated promise the voice rules forbid. <i>Assumption:</i> use “Build with confidence. Operate with resilience.” only if addressed clearly to clients, and test “Critical decisions. Clearer outcomes.” as the safer primary.</span></div>
+    <div class="gap"><b>Two service-page templates</b><span>Section 2 lists five blocks (challenge, what we do, deliverables, who it serves, CTA). Section 5 lists seven (problem, scope, process, deliverables, use cases, CTA, related). <i>Assumption:</i> merge into one template covering all of them, plus the summary, outcomes and engagement path required in Section 7.</span></div>
+    <div class="gap"><b>“Use cases” with no permitted case studies</b><span>Real client work cannot appear without written permission. <i>Assumption:</i> use clearly labelled “Illustrative scenarios”, written as situations rather than results.</span></div>
+    <div class="gap"><b>“Filters” on a six-card overview</b><span>Six items do not need topic filters. <i>Assumption:</i> filter by buyer type and by the problem you have (“stalled programme”, “audit pressure”, “new facility”), which is how buyers actually search.</span></div>
+    <div class="gap"><b>Roadblock Resolution has no page</b><span>It is a cross-cutting offer but absent from the page list. <i>Assumption:</i> give it its own short page and a recurring entry point, since it is the fastest, lowest-friction way to start working with OASO.</span></div>
+    <div class="gap"><b>No logo, photography or leadership content</b><span>Founder bio, headshot, qualifications and brand assets are all pending. <i>Assumption:</i> About page designed with a content-ready layout that holds up with text only, and an image slot that degrades cleanly.</span></div>
+    <div class="gap"><b>No capability statement exists yet</b><span>Many CTAs point to it. <i>Assumption:</i> design the download module now, and until the PDF is approved, the CTA falls back to “Request capability statement” through the short form (FR-06 fallback pattern).</span></div>
+    <div class="gap"><b>Government registrations</b><span>Fields are shown only after verification. <i>Assumption:</i> design a “Registrations” module that is complete when empty and expands as credentials are verified, so absence never looks like a missing block.</span></div>
+    <div class="gap"><b>Insights has no content yet</b><span>A CMS blog with zero posts looks abandoned. <i>Assumption:</i> launch with three to four seeded perspectives and the capability statement, and design the index to look intentional with few items.</span></div>
+  </div>
+</section>
+
+<!-- ============ D2 ============ -->
+<section class="s" id="sitemap">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverable 2</b> · Sitemap and information architecture</span>
+    <h2>Twenty pages, five templates.</h2>
+    <p>Navigation is short on purpose. Anything beyond six items plus one call to action works against the clarity the brand promises.</p>
+  </div>
+  <div class="navdemo" aria-label="Proposed primary navigation">
+    <span class="logo">OASO</span><span>Expertise</span><span>Data Centers</span><span>Government &amp; Teaming</span><span>Approach</span><span>Insights</span><span>About</span><span class="cta">Talk to OASO</span>
+  </div>
+  <div class="sm" style="margin-top:28px">
+    <div class="sm-col"><h4>Home</h4><ul><li>Hero and positioning</li><li>Four pillars</li><li>Six practices</li><li>Data centre focus</li><li>Method</li><li>Audience paths</li><li>Capability and insights</li><li>Conversion band</li></ul></div>
+    <div class="sm-col"><h4>Expertise</h4><ul><li>Overview, filterable</li><li>01 Critical Infrastructure &amp; Data Center Advisory</li><li>02 Program / PMO Risk &amp; Governance</li><li>03 Enterprise Risk, RCSA &amp; Controls Assurance</li><li>04 Business Requirements &amp; Process Transformation</li><li>05 Policies, Procedures &amp; Governance Documentation</li><li>06 Operational Resilience &amp; Third-Party Risk</li><li class="new">Operational Roadblock Resolution<span class="tag">proposed</span></li></ul></div>
+    <div class="sm-col"><h4>Sectors &amp; paths</h4><ul><li>Data Centers / Critical Infrastructure</li><li>Government &amp; Teaming (agency path, prime path, capability statement, registrations module)</li></ul></div>
+    <div class="sm-col"><h4>Approach</h4><ul><li>Four pillars</li><li>Independent review and challenge</li><li>Risk taxonomy → RCSA → controls → evidence → remediation → reporting</li><li class="new">Diagnose / Design / Deliver models<span class="tag">proposed here</span></li></ul></div>
+    <div class="sm-col"><h4>Company</h4><ul><li>About / Leadership</li><li>Insights index</li><li>Insight article template</li><li>Contact (short form, scheduler, fallback)</li></ul></div>
+    <div class="sm-col"><h4>Legal &amp; utility</h4><ul><li>Privacy policy</li><li>Accessibility statement</li><li>Terms</li><li>Cookie disclosure and consent</li><li>404 and form success states</li></ul></div>
+  </div>
+  <p class="eyebrow" style="margin-top:22px">Page templates: Home · Overview · Service detail (×7) · Story pages (Data Centers, Government, Approach, About) · Utility (Insights, Contact, Legal)</p>
+</section>
+
+<!-- ============ D3 ============ -->
+<section class="s" id="concepts">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverable 3</b> · Creative direction and design concept</span>
+    <h2>Clarity under load.</h2>
+    <p>The brief asks for Apple's editorial calm and Nike's momentum. For a consultancy that works on stalled programmes and critical facilities, that translates to one feeling: a steady hand when things are complicated. The Line carries it. Two treatments follow, as the brief requests before full build.</p>
+  </div>
+
+  <article class="concept">
+    <div class="txt">
+      <span class="eyebrow">Concept A · Cobalt</span>
+      <h3>Control Room <span class="pill b rec">Recommended</span></h3>
+      <p>Dark, precise, instrumented. Hero and data centre pages sit on near-black with cobalt as the live signal; reading sections move to warm white for long-form comfort. Data is a hero here: readiness gauges, stage gates and risk heatmaps drawn as clean, honest instruments (always labelled illustrative).</p>
+      <ul class="check">
+        <li>Oversized Geist headlines, tight tracking, one idea per screen.</li>
+        <li>Imagery graded toward ink and cobalt: control rooms, switchgear, structure, people at screens.</li>
+        <li>The Line resolves from tangle to straight as pages load and as sections enter.</li>
+      </ul>
+    </div>
+    <div class="mood a" aria-label="Concept A mood tile">
+      <span class="k">OASO · Control Room</span>
+      <div>
+        <div class="big">Critical decisions. Clearer outcomes.</div>
+      </div>
+      <svg viewBox="0 0 400 60" aria-hidden="true"><path d="M0 30 C20 -10 40 70 60 20 S90 55 110 28 S140 10 160 30 L400 30" fill="none" stroke="#7C98FF" stroke-width="2"/><circle cx="394" cy="30" r="4" fill="#7C98FF"/></svg>
+      <div class="row"><span class="chip">Talk to OASO →</span><span class="swatches" aria-hidden="true"><i style="background:#0B0D10"></i><i style="background:#1D2127"></i><i style="background:#F3F2EE"></i><i style="background:#7C98FF"></i></span></div>
+    </div>
+  </article>
+
+  <article class="concept">
+    <div class="txt">
+      <span class="eyebrow">Concept B · Copper</span>
+      <h3>Blueprint Editorial</h3>
+      <p>Warm, architectural, human. Light-first pages with a refined serif for display moments and a clean sans for everything operational. The graphic language is drawing-office: dimension ticks, stage-gate marks and section lines, with copper as a single warm accent.</p>
+      <ul class="check">
+        <li>Serif headlines used sparingly against a sober sans system.</li>
+        <li>Photography in natural, warm light: architecture details, hands, drawings, sites at dusk.</li>
+        <li>The Line becomes a drawn dimension line that straightens and gains tick marks.</li>
+      </ul>
+    </div>
+    <div class="mood b" aria-label="Concept B mood tile">
+      <span class="k">OASO · Blueprint Editorial</span>
+      <div><div class="big">Complexity, made actionable.</div></div>
+      <svg viewBox="0 0 400 60" aria-hidden="true"><path d="M0 30 C20 -10 40 70 60 20 S90 55 110 28 S140 10 160 30 L400 30" fill="none" stroke="#A8561F" stroke-width="2"/><g stroke="#A8561F" stroke-width="1.5"><path d="M200 22v16M240 22v16M280 22v16M320 22v16M360 22v16"/></g></svg>
+      <div class="row"><span class="chip">Talk to OASO →</span><span class="swatches" aria-hidden="true"><i style="background:#F4F2EE"></i><i style="background:#3A342D"></i><i style="background:#16130F"></i><i style="background:#A8561F"></i></span></div>
+    </div>
+  </article>
+
+  <div class="tw" style="margin-top:28px"><table class="vs">
+    <thead><tr><th>Test</th><th>A · Control Room</th><th>B · Blueprint Editorial</th></tr></thead>
+    <tbody>
+      <tr><td>Fit with government and prime buyers</td><td class="wrapc">Reads technical, independent, neutral.</td><td class="wrapc">Reads warm and boutique. Slightly less “institutional”.</td></tr>
+      <tr><td>Accessibility of the accent</td><td class="wrapc">Cobalt on white 6.7:1, light cobalt on near-black 7.2:1. Safe for body-size links.</td><td class="wrapc">Copper on warm white 4.8:1 and on near-black 7.8:1. Passes, but with less headroom for small text.</td></tr>
+      <tr><td>Fit with a data-driven, no-case-study site</td><td class="wrapc">Strong: instruments and diagrams carry the proof.</td><td class="wrapc">Good: drawings carry it, but less “live”.</td></tr>
+      <tr><td>Distance from Apple and Nike</td><td class="wrapc">Cobalt is common in tech. The Line and instrument language keep it ours.</td><td class="wrapc">More ownable colour, serif is distinctive.</td></tr>
+      <tr><td>Performance risk</td><td class="wrapc">Dark imagery compresses well. Motion stays on one canvas.</td><td class="wrapc">Light photography is heavier. Needs stricter image budgets.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout" style="margin-top:24px"><p><strong>Recommendation:</strong> Concept A as the lead, with warm-white reading sections borrowed from B's calm. Buyers on the government side are scanning for safety, and A's contrast headroom and instrument language deliver that. B is the better answer if the founder's personal story becomes the main differentiator once the bio is approved.</p></div>
+</section>
+
+<!-- ============ D4 ============ -->
+<section class="s" id="system">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverable 4</b> · Global design system</span>
+    <h2>Few tokens, used with discipline.</h2>
+    <p>Shown here for Concept A. This page is itself built on these tokens, in both light and dark. Contrast ratios are calculated against WCAG 2.2.</p>
+  </div>
+
+  <h3 style="margin-bottom:14px">Colour</h3>
+  <div class="sw-grid">
+    <div class="sw"><div class="chipc" style="background:#0B0D10;color:#F3F2EE">Aa</div><div class="d"><b>Ink</b><span>#0B0D10 · text, hero ground</span></div></div>
+    <div class="sw"><div class="chipc" style="background:#15181D;color:#F3F2EE">Aa</div><div class="d"><b>Graphite 900</b><span>#15181D · dark surface</span></div></div>
+    <div class="sw"><div class="chipc" style="background:#565D68;color:#fff">Aa</div><div class="d"><b>Graphite 500</b><span>#565D68 · muted text, 6.1:1 on warm white</span></div></div>
+    <div class="sw"><div class="chipc" style="background:#9AA1AC;color:#0B0D10">Aa</div><div class="d"><b>Graphite 300</b><span>#9AA1AC · muted on dark, 7.5:1</span></div></div>
+    <div class="sw"><div class="chipc" style="background:#F6F5F2;color:#0B0D10">Aa</div><div class="d"><b>Warm White</b><span>#F6F5F2 · page ground, 17.9:1 with Ink</span></div></div>
+    <div class="sw"><div class="chipc" style="background:#EDEBE6;color:#0B0D10">Aa</div><div class="d"><b>Stone</b><span>#EDEBE6 · panels, table heads</span></div></div>
+    <div class="sw"><div class="chipc" style="background:#2347E6;color:#fff">Aa</div><div class="d"><b>Cobalt 600</b><span>#2347E6 · accent on light, 6.2:1</span></div></div>
+    <div class="sw"><div class="chipc" style="background:#7C98FF;color:#0B0D10">Aa</div><div class="d"><b>Cobalt 400</b><span>#7C98FF · accent on dark, 7.2:1</span></div></div>
+  </div>
+  <p style="margin-top:14px;color:var(--muted);font-size:.95rem">Concept B swaps the accent for Copper 600 #A8561F (light) and Copper 400 #E58F55 (dark). Risk and status colours (green, amber, red) are semantic only and never used as brand accents. In heatmaps they are always paired with a label or pattern, so colour is never the only signal.</p>
+  <div class="heat" style="margin-top:12px"><span style="color:var(--good)">Low</span><span style="color:var(--warn)">Elevated</span><span style="color:var(--crit)">Critical</span></div>
+
+  <div class="rule"></div>
+  <h3 style="margin-bottom:6px">Typography</h3>
+  <p style="color:var(--muted);margin-bottom:10px">Geist for display and text, Geist Mono for labels, data and document references. Instrument Serif appears only in Concept B. One family keeps pages fast and gives headlines room to be very large.</p>
+  <div>
+    <div class="type-row"><div class="lab">Display XL<em>clamp 44–112px · 600 · −4.5%</em></div><div style="font:600 clamp(2.4rem,6vw,4.5rem)/1 var(--f-display);letter-spacing:-.045em">Govern risk. Move forward.</div></div>
+    <div class="type-row"><div class="lab">H1<em>clamp 36–64px · 600</em></div><div style="font:600 clamp(2rem,4vw,3rem)/1.05 var(--f-display);letter-spacing:-.035em">Critical infrastructure demands critical clarity.</div></div>
+    <div class="type-row"><div class="lab">H2 / H3<em>28–40px / 20–24px</em></div><div style="font:600 1.7rem/1.15 var(--f-display);letter-spacing:-.025em">Six practices, one standard of rigour</div></div>
+    <div class="type-row"><div class="lab">Body L<em>18–20px · 1.6 · 66ch</em></div><div style="font-size:1.15rem;max-width:60ch">OASO helps public agencies, infrastructure programs and enterprises turn operational complexity into clear requirements, stronger controls and confident execution.</div></div>
+    <div class="type-row"><div class="lab">Label<em>Geist Mono 12px · +9%</em></div><div class="mono" style="font-size:12px;letter-spacing:.09em;text-transform:uppercase">Stage gate 03 · Commissioning readiness</div></div>
+  </div>
+
+  <div class="rule"></div>
+  <div class="two">
+    <div>
+      <h3 style="margin-bottom:14px">Buttons and links</h3>
+      <div class="btn-row">
+        <a class="btn p" href="#next">Talk to OASO <span class="ar">→</span></a>
+        <a class="btn s" href="#next">Explore our expertise</a>
+        <a class="btn t" href="#next">View lifecycle approach <span class="ar">→</span></a>
+      </div>
+      <p style="margin-top:14px;color:var(--muted);font-size:.93rem">Pill primary for momentum, outline secondary, underlined text link for in-flow actions. 48px minimum height, visible focus ring, arrow nudge on hover only as an extra, never as the only cue. One primary button per screen.</p>
+    </div>
+    <div>
+      <h3 style="margin-bottom:14px">Spacing, grid, shape</h3>
+      <div class="space" aria-label="Spacing scale"><div style="width:8px;height:8px"></div><div style="width:16px;height:16px"></div><div style="width:24px;height:24px"></div><div style="width:32px;height:32px"></div><div style="width:48px;height:48px"></div><div style="width:64px;height:64px"></div><div style="width:96px;height:96px"></div></div>
+      <p style="margin-top:14px;color:var(--muted);font-size:.93rem">4pt base: 4, 8, 16, 24, 32, 48, 64, 96, 144. 12-column grid, 1280px max, 24px gutters (16px on phones). Radius: 14px cards, pill for buttons, 0 for editorial images. Shadows are avoided. Depth comes from tone and 1px rules.</p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+  <div class="grid g3">
+    <div class="card"><span class="eyebrow">Motion</span><h3>Three durations</h3><p>180ms for feedback, 320ms for reveals, 600–2600ms for the single signature moment (The Line). One easing curve. All of it removed under <span class="mono">prefers-reduced-motion</span>, leaving the resolved state.</p></div>
+    <div class="card"><span class="eyebrow">Core components</span><h3>Reusable and CMS-ready</h3><p>Practice card, stage-gate rail, deliverable list, audience chooser, instrument tile, document tile (capability statement), form, callout, insight card, footer band. Each editable without code (FR-02).</p></div>
+    <div class="card"><span class="eyebrow">Data visualisation</span><h3>Instruments, not decoration</h3><p>Stage-gate rails, readiness gauges, RAID and risk heatmaps, dependency maps, RCSA chain. Flat fills, labelled values, text alternatives, and an “Illustrative” tag so none can pass as client results.</p></div>
+  </div>
+</section>
+
+<!-- ============ D5 / D8 ============ -->
+<section class="s" id="pages">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverables 5 and 8</b> · Page plan and design rationale</span>
+    <h2>Every page gets its own signature.</h2>
+    <p>These are the creative identities I will design in Phase 2, with the reasoning for each. Nothing is drawn yet, in line with your instruction to settle strategy first.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>Page</th><th>Job to do</th><th>Signature module</th><th>Why it works</th><th>CTA</th></tr></thead>
+    <tbody>
+      <tr><td>Home</td><td class="wrapc">Explain OASO in ten seconds and route four audiences.</td><td class="wrapc">The Line hero over infrastructure imagery; pillars as a scroll-pinned sequence; audience chooser.</td><td class="wrapc">Follows the eight-section storyboard, with the Line connecting them.</td><td class="wrapc">Talk to OASO</td></tr>
+      <tr><td>Expertise overview</td><td class="wrapc">Let buyers find their problem.</td><td class="wrapc">“What are you facing?” chips filter six large editorial cards.</td><td class="wrapc">Buyer language first, practice names second.</td><td class="wrapc">Open service detail</td></tr>
+      <tr><td>Service detail (×6)</td><td class="wrapc">Convince a specific buyer, progressively.</td><td class="wrapc">Challenge → scope → engagement path → deliverables as real document tiles → scenarios → next step. Each practice has its own diagram and tint.</td><td class="wrapc">One template for consistency, one custom visual per practice so none feel repeated.</td><td class="wrapc">Book a discovery call</td></tr>
+      <tr><td>Roadblock Resolution</td><td class="wrapc">Lowest-friction way in.</td><td class="wrapc">A stalled-programme triage strip: symptoms, root-cause frame, owners, stabilise, track.</td><td class="wrapc">Short, urgent, action-led. Closest to the Nike-energy end of the brief.</td><td class="wrapc">Start a short engagement</td></tr>
+      <tr><td>Data Centers / Critical Infrastructure</td><td class="wrapc">Show risk visibility across the build.</td><td class="wrapc">Full-width horizontal lifecycle (plan → design coordination → build oversight → commissioning readiness → go-live → stabilise) with a governance overlay toggle.</td><td class="wrapc">The one cinematic page, and the proof of method for the highest-value audience.</td><td class="wrapc">Explore infrastructure advisory</td></tr>
+      <tr><td>Government &amp; Teaming</td><td class="wrapc">Reassure agencies, recruit primes.</td><td class="wrapc">Split path: “For agencies” and “For primes”, capability statement tile, registrations module that is complete when empty.</td><td class="wrapc">Two buyers with opposite fears, so two clear doors.</td><td class="wrapc">Request capability statement / Discuss teaming</td></tr>
+      <tr><td>Our Approach</td><td class="wrapc">Make the method visible.</td><td class="wrapc">Pillars, then the chain risk taxonomy → RCSA → controls → evidence → remediation → reporting as one continuous Line.</td><td class="wrapc">Independent challenge becomes the story, not a footnote.</td><td class="wrapc">Book discovery call</td></tr>
+      <tr><td>About / Leadership</td><td class="wrapc">Build human trust without unverified claims.</td><td class="wrapc">Editorial founder portrait layout, mission and values, text-only fallback.</td><td class="wrapc">Works at launch even with one approved paragraph.</td><td class="wrapc">Contact</td></tr>
+      <tr><td>Insights</td><td class="wrapc">Show thinking, aid SEO.</td><td class="wrapc">Featured essay plus compact list; downloadable guides as document tiles.</td><td class="wrapc">Looks intentional with three posts or thirty.</td><td class="wrapc">Read / Download</td></tr>
+      <tr><td>Contact</td><td class="wrapc">Convert with minimum friction.</td><td class="wrapc">Short form (name, organisation, business email, interest, message, consent), scheduler, plain-language privacy note, no file uploads.</td><td class="wrapc">Fewer fields, better leads. Clear fallback if scheduling is off.</td><td class="wrapc">Send message</td></tr>
+      <tr><td>Legal pages</td><td class="wrapc">Be readable and compliant.</td><td class="wrapc">Plain, high-readability long-form with sticky contents.</td><td class="wrapc">The accessibility statement is also a trust signal.</td><td class="wrapc">None</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="rule"></div>
+  <h3 style="margin-bottom:6px">Sketch of the signature module: the lifecycle with governance overlay</h3>
+  <p style="color:var(--muted);margin-bottom:14px">A schematic only. The designed version adds the per-stage risk, decision gate and deliverable.</p>
+  <div class="card">
+    <div class="life"><div>Plan</div><div>Design coordination</div><div>Build oversight</div><div>Commissioning readiness</div><div>Go-live</div><div>Stabilise</div></div>
+    <div class="life-over">GOVERNANCE OVERLAY: lifecycle risk register · dependency map · stage-gate decision packs · readiness dashboard</div>
+  </div>
+</section>
+
+<!-- ============ D6 ============ -->
+<section class="s" id="responsive">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverable 6</b> · Desktop and mobile considerations</span>
+    <h2>Designed at 390px first.</h2>
+    <p>FR-01 requires 320px through large desktop with no horizontal overflow. Most government buyers still review on desktop, but forwarded links get opened on phones.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card"><span class="eyebrow">Desktop · 1024px and up</span><ul><li>12-column editorial grid, 1280px max, wide asymmetric headlines.</li><li>Lifecycle and method as horizontal rails.</li><li>Hover refinements only as a bonus layer.</li><li>Sticky header with one CTA.</li></ul></div>
+    <div class="card"><span class="eyebrow">Tablet · 640–1023px</span><ul><li>Two-column grids, 48px touch targets.</li><li>Lifecycle stays horizontal with larger stage labels, and scrolls inside its own container.</li><li>Service cards two across.</li></ul></div>
+    <div class="card"><span class="eyebrow">Mobile · 320–639px</span><ul><li>Single column, 16px gutters, 17–18px body text.</li><li>Lifecycle and method become vertical steppers.</li><li>Full-screen menu, sticky bottom CTA bar on service and sector pages.</li><li>Tables become stacked cards. Nothing depends on hover.</li></ul></div>
+  </div>
+  <div class="two" style="margin-top:20px">
+    <div class="card"><span class="eyebrow">Performance budget</span><p>One hero image, preloaded, AVIF or WebP, under 180KB on mobile. The Line is a single SVG path, not video. Imagery below the fold lazy-loads with fixed aspect ratios to keep layout shift near zero. Self-host the font subset to avoid layout jumps. Targets: LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1.</p></div>
+    <div class="card"><span class="eyebrow">Accessibility</span><p>WCAG 2.2 AA target. Visible focus on every control, skip link, labelled form fields with inline errors, 24px minimum target size (we use 44–48px), text alternatives for every chart, reduced-motion shows the resolved state, and no information carried by colour alone.</p></div>
+  </div>
+</section>
+
+<!-- ============ D7 ============ -->
+<section class="s" id="assets">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverable 7</b> · Visual assets and image recommendations</span>
+    <h2>Honest imagery, drawn systems.</h2>
+    <p>With no project photos and a rule against passing stock off as OASO work, the visual system has two sources: carefully chosen or commissioned photography, and original diagrams.</p>
+  </div>
+  <div class="grid g2">
+    <div class="card"><span class="eyebrow">Photography brief</span><ul><li>Architectural and infrastructure details: cable trays, switchgear, cooling plant, structural frames, low angles, depth.</li><li>Control rooms and people at screens and drawings. Faces optional, hands and posture welcome.</li><li>No handshakes, no glass-boardroom clichés, no hard hats staged for camera.</li><li>Grade consistently toward ink and cobalt (Concept A) or warm daylight (Concept B).</li><li>Every non-OASO image captioned “Illustrative” where context could imply a project.</li></ul></div>
+    <div class="card"><span class="eyebrow">Original graphics (made for OASO)</span><ul><li>The Line in all its states.</li><li>Lifecycle rail with governance overlay.</li><li>Risk heatmap, RAID log, RACI and dependency-map illustrations drawn as real artefacts.</li><li>Document tiles for each deliverable (risk register, charter, BRD, SOP suite).</li><li>Six practice icons on a shared 2px stroke grid.</li></ul></div>
+  </div>
+  <div class="tw" style="margin-top:20px"><table>
+    <thead><tr><th>Page</th><th>Hero image direction</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td>Home</td><td class="wrapc">Dusk exterior of a large facility, long exposure, cobalt-graded. The Line crosses it.</td><td>Licensed or commissioned</td></tr>
+      <tr><td>Data Centers</td><td class="wrapc">Receding rows and cable pathways, shallow depth of field. Overlay with the lifecycle rail.</td><td>Licensed or commissioned</td></tr>
+      <tr><td>Practices 01–06</td><td class="wrapc">One abstract system diagram per practice, no photograph.</td><td>Original, vector</td></tr>
+      <tr><td>Government &amp; Teaming</td><td class="wrapc">Civic architecture details, formal, understated.</td><td>Licensed</td></tr>
+      <tr><td>About</td><td class="wrapc">Founder portrait in working context, once approved. Otherwise typographic.</td><td>Client-supplied</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:14px;color:var(--muted);font-size:.93rem">All asset licences go into the handover package. Nothing is used without confirmed usage rights.</p>
+</section>
+
+<!-- ============ D9 ============ -->
+<section class="s" id="coverage">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverable 9</b> · Requirement coverage and validation checklist</span>
+    <h2>Nothing in the brief is unmapped.</h2>
+    <p>This is validation at strategy level. Each page design in Phase 2 gets its own check against these rows before you see it.</p>
+  </div>
+  <p style="margin-bottom:14px"><span class="pill a">Addressed here</span> <span class="pill b">Designed in Phase 2</span> <span class="pill c">Developer / build phase</span> <span class="pill d">Needs owner decision</span></p>
+  <div class="tw"><table>
+    <thead><tr><th>Brief section</th><th>Requirement</th><th>Where handled</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>1 Executive brief</td><td class="wrapc">Premium B2B positioning, four audiences, scope boundary</td><td class="wrapc">D1 audiences, guardrails, scope-boundary module</td><td><span class="pill a">Addressed</span></td></tr>
+      <tr><td>2 Offering</td><td class="wrapc">Six practices, one template, outputs, Roadblock Resolution, Diagnose / Design / Deliver</td><td class="wrapc">Sitemap, service template, Approach page</td><td><span class="pill b">Phase 2</span></td></tr>
+      <tr><td>2 Offering</td><td class="wrapc">Durations not fixed commitments</td><td class="wrapc">Shown as “typical” with a footnote, and flagged for approval</td><td><span class="pill d">Owner decision</span></td></tr>
+      <tr><td>3 Audiences</td><td class="wrapc">Four journeys and CTAs, NJ / NY / DC geography</td><td class="wrapc">D1 table, audience chooser, Government page</td><td><span class="pill b">Phase 2</span></td></tr>
+      <tr><td>4 Visual direction</td><td class="wrapc">Apple × Nike spirit, near-black and warm white, one accent, premium sans, imagery rules, motion, mobile-first, voice</td><td class="wrapc">D3 concepts, D4 system, D6, D7</td><td><span class="pill a">Addressed</span></td></tr>
+      <tr><td>4 Homepage storyboard</td><td class="wrapc">Eight sections from hero to conversion</td><td class="wrapc">Home row in page plan; The Line links them</td><td><span class="pill b">Phase 2</span></td></tr>
+      <tr><td>5 IA</td><td class="wrapc">Home, Overview, 6 service pages, Data Centers, Government, Approach, About, Insights, Contact, Legal</td><td class="wrapc">D2 sitemap (all present, plus Roadblock page proposed)</td><td><span class="pill a">Addressed</span></td></tr>
+      <tr><td>7 Content</td><td class="wrapc">Headline options, subhead, teaming statement, service-page content spec</td><td class="wrapc">Used as test copy. Two headlines flagged against the voice rules</td><td><span class="pill b">Phase 2</span></td></tr>
+      <tr><td>8 Approvals</td><td class="wrapc">Legal name, bio, registrations, permissions, counsel review</td><td class="wrapc">Name-agnostic wordmark, empty-safe modules, no logos or testimonials</td><td><span class="pill d">Owner decision</span></td></tr>
+      <tr><td>9 Build plan</td><td class="wrapc">Moodboards, wireframes, desktop and mobile homepage and service pages, design system, prototype, source files</td><td class="wrapc">This is the Phase 1 gate. Design system and source handed over at Phase 2 end</td><td><span class="pill b">Phase 2</span></td></tr>
+      <tr><td>10 Response</td><td class="wrapc">Two distinct concepts before full build</td><td class="wrapc">Concepts A and B above</td><td><span class="pill a">Addressed</span></td></tr>
+      <tr><td>FR-01</td><td class="wrapc">320px to large desktop, no overflow</td><td class="wrapc">D6, designed at 390px with 320px checks</td><td><span class="pill b">Phase 2</span></td></tr>
+      <tr><td>FR-02</td><td class="wrapc">CMS edits copy, cards, insights, CTAs, images, SEO</td><td class="wrapc">Component library built as editable fields</td><td><span class="pill c">Build</span></td></tr>
+      <tr><td>FR-03 / 04</td><td class="wrapc">Lead form fields, spam protection, states, routing, audit trail</td><td class="wrapc">Form designed with all states. Routing and spam control are backend</td><td><span class="pill c">Build</span></td></tr>
+      <tr><td>FR-05</td><td class="wrapc">Version-controlled capability PDF, download tracking</td><td class="wrapc">Document tile with version and date. Fallback request form</td><td><span class="pill d">PDF pending</span></td></tr>
+      <tr><td>FR-06</td><td class="wrapc">Scheduler with form fallback</td><td class="wrapc">Contact page designed both ways</td><td><span class="pill b">Phase 2</span></td></tr>
+      <tr><td>FR-07</td><td class="wrapc">WCAG 2.2 AA</td><td class="wrapc">Contrast ratios in D4, focus, reduced motion, 44–48px targets</td><td><span class="pill a">Addressed</span></td></tr>
+      <tr><td>FR-08</td><td class="wrapc">Core Web Vitals targets</td><td class="wrapc">Image and motion budget in D6</td><td><span class="pill c">Build</span></td></tr>
+      <tr><td>FR-09</td><td class="wrapc">SEO titles, headings, schema</td><td class="wrapc">Semantic heading hierarchy in every page design</td><td><span class="pill c">Build</span></td></tr>
+      <tr><td>FR-10 / 11</td><td class="wrapc">Security, privacy, consent-aware analytics, no sensitive uploads</td><td class="wrapc">Cookie banner and privacy note designed. No upload fields</td><td><span class="pill c">Build</span></td></tr>
+      <tr><td>FR-12</td><td class="wrapc">Analytics on CTAs, leads, service views, downloads</td><td class="wrapc">Each CTA named in the page plan so events map one to one</td><td><span class="pill c">Build</span></td></tr>
+      <tr><td>FR-13</td><td class="wrapc">No fake content, metrics or stock-as-projects</td><td class="wrapc">“Illustrative” labelling rule, no testimonial module at launch</td><td><span class="pill a">Addressed</span></td></tr>
+      <tr><td>FR-14</td><td class="wrapc">QA on devices, links, forms, accessibility</td><td class="wrapc">Outside design scope. Design review checklist handed over</td><td><span class="pill c">Build</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ============ D10 ============ -->
+<section class="s" id="upgrades">
+  <div class="s-head">
+    <span class="eyebrow"><b>Deliverable 10</b> · Recommendations to be more impressive and competitive</span>
+    <h2>Make the method the proof.</h2>
+    <p>Advisory sites tend to lean on logos, awards and stock imagery. OASO has none of those yet, so the sharper move is to let buyers see how it thinks. These go beyond the brief and each is optional.</p>
+  </div>
+  <div class="grid g3">
+    <div class="card"><span class="eyebrow">Interactive</span><h3>Stage-gate explorer</h3><p>On the Data Centers page, tap any stage to see the typical risks, decision gate and deliverable. Clearly labelled as illustrative.</p></div>
+    <div class="card"><span class="eyebrow">Interactive</span><h3>“Is this a roadblock?” check</h3><p>Four short questions that end in a tailored next step and a pre-filled contact form. No sensitive data collected.</p></div>
+    <div class="card"><span class="eyebrow">Trust</span><h3>“What we do / don't do” panel</h3><p>Turns the legal scope boundary into a confident statement of independence. Buyers read clarity as competence.</p></div>
+    <div class="card"><span class="eyebrow">Trust</span><h3>Open deliverable previews</h3><p>Redacted-style sample risk register, RACI and stage-gate scorecard, built by OASO as templates. Shows work product without client claims.</p></div>
+    <div class="card"><span class="eyebrow">Conversion</span><h3>Persistent capability tile</h3><p>One document tile in the footer and on service pages. Government buyers often want the PDF first.</p></div>
+    <div class="card"><span class="eyebrow">Differentiation</span><h3>Accessibility as a feature</h3><p>A published accessibility statement and a fast, keyboard-first site is a quiet proof point for public-sector buyers.</p></div>
+  </div>
+  <p style="margin-top:18px;color:var(--muted);font-size:.93rem">The competitive observation above is a general pattern, not a researched competitor audit. If useful, I can add a benchmark of named GovCon and risk-advisory sites as a follow-up.</p>
+</section>
+
+<section class="s" id="next">
+  <div class="s-head">
+    <span class="eyebrow">Approval gate</span>
+    <h2>Four decisions to start Phase 2.</h2>
+    <p>Phase 2 covers the high-fidelity desktop and mobile homepage, the service page template with one practice fully designed, the Data Centers page, the design system file and a clickable prototype, as the brief's build plan specifies.</p>
+  </div>
+  <div class="grid g4">
+    <div class="card"><span class="eyebrow">Decision</span><h3>Concept</h3><p>A, B, or A with B's warm reading sections.</p></div>
+    <div class="card"><span class="eyebrow">Decision</span><h3>Sitemap</h3><p>Approve 20 pages, including the proposed Roadblock Resolution page.</p></div>
+    <div class="card"><span class="eyebrow">Decision</span><h3>Headline</h3><p>Pick the lead from the four options, noting the two flagged for review.</p></div>
+    <div class="card"><span class="eyebrow">Input</span><h3>Name and assets</h3><p>Legal name, logo if any, founder bio and photo, or confirm design proceeds with placeholders.</p></div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">OASO Consulting · Website design strategy, Phase 1 · 19 November 2026. Proposed content and structure for review. Legal identity, qualifications and procurement credentials are not yet verified and are not shown.</div></footer>
+
+<script>
+(function(){
+  var ln=document.getElementById('ln'), lw=document.getElementById('lw'), W=1180, H=150, cy=H/2;
+  function sm(a,b,x){var t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+  var d='';
+  for(var i=0;i<=420;i++){
+    var s=i/420, a=62*(1-sm(.04,.46,s)), ph=s*Math.PI*2*11;
+    var x=s*W+a*1.0*Math.cos(ph*1.07)+a*1.1, y=cy+a*Math.sin(ph)*0.95+a*.25*Math.sin(ph*2.3);
+    if(s<.02){x=s*W;y=cy}
+    d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' ';
+  }
+  ln.setAttribute('d',d);
+  document.querySelector('#lw circle').setAttribute('cx',W+8);
+  document.getElementById('replay').addEventListener('click',function(){
+    lw.classList.remove('play'); void lw.offsetWidth; lw.classList.add('play');
+  });
+  var root=document.documentElement, tt=document.getElementById('tt');
+  tt.addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' || (!root.getAttribute('data-theme') && matchMedia('(prefers-color-scheme: dark)').matches);
+    root.setAttribute('data-theme',dark?'light':'dark');
+  });
+})();
+</script>
+
+</body></html>
